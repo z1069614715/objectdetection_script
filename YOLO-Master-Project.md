@@ -12,7 +12,7 @@
 
 - ultralytics/nn/extra_modules/attention(配置文件在ultralytics/cfg/models/master/v0_10/improve/attention)
 
-    1. ultralytics/nn/extra_modules/attention/SEAM.py
+    1. ultralytics/nn/extra_modules/attention/MultiSEAM.py
     2. CVPR2021|ultralytics/nn/extra_modules/attention/ca.py
     3. ICASSP2023|ultralytics/nn/extra_modules/attention/ema.py
     4. ICML2021|ultralytics/nn/extra_modules/attention/simam.py
@@ -100,7 +100,7 @@
     6. ultralytics/nn/extra_modules/downsample/SPDConv.py
     7. ultralytics/nn/extra_modules/downsample/HWD.py
     8. ultralytics/nn/extra_modules/downsample/DRFD.py
-    9. TGRS2025|ultralytics/nn/extra_modules/conv_module/FSConv.py
+    9. TGRS2025|ultralytics/nn/extra_modules/downsample/FSConv.py
     10. 自研模块|ultralytics/nn/extra_modules/downsample/EdgeLAWDS.py
     11. 自研模块|ultralytics/nn/extra_modules/downsample/FreqLAWDS.py
     12. 自研模块|ultralytics/nn/extra_modules/downsample/RouterLAWDS.py
@@ -138,7 +138,7 @@
     25. ECCV2022|ultralytics/nn/extra_modules/module/LFE.py
     26. AAAI2025|ultralytics/nn/extra_modules/module/FCM.py
     27. CVPR2024|ultralytics/nn/extra_modules/module/RepViTBlock.py
-    28. CVPR2024|ultralytics/nn/extra_modules/module/PKIModule.py
+    28. CVPR2024|ultralytics/nn/extra_modules/module/PKIBlock.py
     29. CVPR2024|ultralytics/nn/extra_modules/module/camixer.py
     30. ICCV2025|ultralytics/nn/extra_modules/module/ESC.py
     31. TGRS2025|ultralytics/nn/extra_modules/module/ARF.py
@@ -235,6 +235,8 @@
     38. TCSVT2026|ultralytics/nn/extra_modules/transformer/ACE.py
     39. CVPR2026|ultralytics/nn/extra_modules/transformer/SpatialEnhancedAttention.py
     40. CVPR2026|ultralytics/nn/extra_modules/transformer/WACGA.py
+    41. 自研模块|ultralytics/nn/extra_modules/transformer/FDACE.py
+    42. 自研模块|ultralytics/nn/extra_modules/transformer/SPCA.py
 
 - ultralytics/nn/extra_modules/mamba(此部分内容教程可以看GuideVideo-Project.md中的改进模块-使用教程的第一课和第三课)
 
@@ -340,8 +342,9 @@
 
     1. ultralytics/nn/extra_modules/head/LSPCD.py
     2. ultralytics/nn/extra_modules/head/LQE.py
-    3. ultralytics/nn/extra_modules/head/DyHead.py(需要安装好mmcv)
-
+    3. ultralytics/nn/extra_modules/head/LSQE.py
+    4. ultralytics/nn/extra_modules/head/DyHead.py(需要安装好mmcv)
+    5. ultralytics/nn/extra_modules/head/LSCRPEDHead.py
 
 ##### Loss 列表
 
@@ -412,6 +415,18 @@
     8. 新增自研模块-SDLKB模块。
     9. 新增WACV2026-SimConv模块。
     10. 新增ECCV2026-SCAGate模块。
+
+- 20261130
+
+    1. 新增 compare-det-results(给两个权重和数据集，自动帮你找效果差异大的图) skills，详细可以看 docs/skills/skills-readme.md。
+    2. 优化 spatial-routing-analysis skills。
+    3. 保留固定小波、边缘滤波器及其他模块声明的冻结参数，防止训练初始化重新打开梯度。
+    4. 新增LSQE检测头，其是LSPCD与LQE的结合版本。
+    5. 新增自研模块-LSCRPED，把原LSPCD检测头从“**静态部分卷积的轻量共享头**”升级为“**通道组路由、层级感知、可稀疏调度的轻量专家共享头**”。
+    6. 新增自研模块-FDACE模块。
+    7. 新增自研模块-SPCA模块。
+    8. 新增支持yolov8、yolo11、yolo12作为baseline，然后再在其基础上加MoE和其他改进，不一定需要在YOLO-Master为baseline，但最终需要跟YOLO-Master对比一下。
+    9. 新增视频-如果以yolov8、yolo11、yolo12作为baseline，我们的改进实验应该如何做？
 
 ### YOLO-Master-图文多模态base内容说明
 

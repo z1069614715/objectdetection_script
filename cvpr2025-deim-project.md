@@ -475,6 +475,15 @@ PS:
     2. 修复部分模块在amp下会报错的bug。
     3. 图图多模态部分新增early、mid、mid-p2、mid-p3、mid-p3p4、late的模型yaml配置文件，详细可以看 configs/mutilmodality/yaml-other-version。
 
+- 20261130
+
+    1. 新增图图多模态自研模块-EMRWF模块。
+    2. 新增图图多模态自研模块-SGDWF模块。
+    3. 新增自研模块-FDACE模块。
+    4. 新增自研模块-SPCA模块。
+    5. 新增自研金字塔-PMRSG。
+    6. 新增图图多模态自研模块-EMRWF、SGDWF模块使用说明视频。
+
 ### 7. 目前已有的模块
 
 - engine/extre_module/custom_nn/attention 
@@ -752,6 +761,8 @@ PS:
     37. TCSVT2026|engine/extre_module/custom_nn/transformer/ACE.py
     38. CVPR2026|engine/extre_module/custom_nn/transformer/SpatialEnhancedAttention.py
     39. CVPR2026|engine/extre_module/custom_nn/transformer/WACGA.py
+    40. 自研模块｜engine/extre_module/custom_nn/transformer/FDACE.py
+    41. 自研模块｜engine/extre_module/custom_nn/transformer/SPCA.py
 
 - engine/extre_module/custom_nn/mlp
 
@@ -798,6 +809,11 @@ PS:
 - engine/extre_module/custom_nn/featurepreprocess
 
     1. TGRS2025|engine/extre_module/custom_nn/featurepreprocess/FAENet.py
+
+- engine/extre_module/custom_nn/image_fusion
+
+    1. 自研模块|engine/extre_module/custom_nn/image_fusion/EMRWF.py
+    2. 自研模块｜engine/extre_module/custom_nn/image_fusion/SGDWF.py
 
 - engine/extre_module/custom_nn/text_fusion
 
@@ -944,7 +960,8 @@ PS:
 1. 图图多模态使用教程一
 2. 图图多模态使用教程二
 3. 图图图/图图图文多模态使用教程三
-4. 如何使用一个库生成深度模态、RGB法线模态，并使用三模态进行训练？ <需要看的时候，统一私聊魔鬼面具领取新账号>
+4. 如何使用一个库生成深度模态、RGB法线模态，并使用三模态进行训练？
+5. 图图多模态自研模块-EMRWF、SGDWF模块使用说明
 
 -------------------------------------------- DFine/DEIM 图文/图图文多模态教程 --------------------------------------------
 

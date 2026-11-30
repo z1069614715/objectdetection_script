@@ -245,6 +245,8 @@
     38. TCSVT2026|ultralytics/nn/extra_modules/transformer/ACE.py
     39. CVPR2026|ultralytics/nn/extra_modules/transformer/SpatialEnhancedAttention.py
     40. CVPR2026|ultralytics/nn/extra_modules/transformer/WACGA.py
+    41. 自研模块|ultralytics/nn/extra_modules/transformer/FDACE.py
+    42. 自研模块|ultralytics/nn/extra_modules/transformer/SPCA.py
 
 - ultralytics/nn/extra_modules/mamba(此部分内容教程可以看GuideVideo-MG.md中的改进模块-使用教程的第一和四节)
 
@@ -351,6 +353,7 @@
     1. ultralytics/nn/extra_modules/head/LSPCD.py
     2. ultralytics/nn/extra_modules/head/LQE.py
     3. ultralytics/nn/extra_modules/head/DyHead.py(需要安装好mmcv)
+    4. ultralytics/nn/extra_modules/head/LSQE.py
 
 
 ## Loss 列表
@@ -588,3 +591,10 @@
     1. 新增 auto-ai-improve-exp(ai帮你做实验) 和 merge-model-yamls(ai帮你整合yaml) skills，详细可以看 docs/skills/skills-readme.md。
     2. 修复数个模块在amp训练下会失败的bug。
     3. 修复train_auto.py中的优化器选择策略的bug。
+
+- 20261130
+
+    1. 新增 compare-det-results(给两个权重和数据集，自动帮你找效果差异大的图) skills，详细可以看 docs/skills/skills-readme.md。
+    2. 新增自研模块-FDACE模块。
+    3. 新增自研模块-SPCA模块。
+    4. 新增LSQE检测头，其是LSPCD与LQE的结合版本。
