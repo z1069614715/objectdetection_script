@@ -428,6 +428,13 @@
     8. 新增支持yolov8、yolo11、yolo12作为baseline，然后再在其基础上加MoE和其他改进，不一定需要在YOLO-Master为baseline，但最终需要跟YOLO-Master对比一下。
     9. 新增视频-如果以yolov8、yolo11、yolo12作为baseline，我们的改进实验应该如何做？
 
+- 20261207
+    
+    1. 新增 DINOv3 ConvNeXt 骨干，提供 YOLO-Master、YOLOv8、YOLO11 和 YOLO12 四份检测配置。支持冻结骨干、全量微调。使用说明可以看 docs/dinov3_backbone_usage.md。
+    2. 优化 自动批大小和显存不足恢复。AutoBatch 根据实际可用显存估算批大小。训练首轮显存不足时，会缩小批大小并重建训练与验证加载器。任务对齐分配器会先尝试在 GPU 上逐图处理，再回退到 CPU。
+    3. 新增可选的 CUDA channels_last 训练，默认关闭。同时优化 EMA、MuSGD 和检测、分割、姿态、旋转框任务的损失计算。
+    4. 优化数据加载。加载器根据 CPU 配额和本机训练进程数限制 worker，并降低验证阶段的预取量。
+
 ### YOLO-Master-图文多模态base内容说明
 
 ##### 模块列表(这些模块均已在代码中注册好，只需要修改yaml可以直接实验)
@@ -466,6 +473,10 @@
     1. 新增 早/中/晚融合 + mid-p2/p3/p3p4 baseline 配置文件选择。
     2. 新增 深度模态、RGB法线模态、红外模态生成内容。
     3. 新增 YOLO-Master 图图Base-DLC 使用教程一。
+
+- 20261207
+    
+    1. 新增两个自研模块(EMRWF、SGDWF)，说明在 image_image_base/docs/wavelet_fusion_p3_p5.md。
 
 ### YOLO-Master-图图多模态pro内容说明
 
