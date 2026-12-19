@@ -1,4 +1,4 @@
-# 2025-SOTA目标检测模型项目(2026发论文必备项目)
+# 2025/2026-SOTA目标检测模型项目(2026、2027发论文必备项目)
 
 鉴于目前YOLO系列模型反映的拒稿率越来越高且YOLO模型确实非常泛滥，无论是不是计算机专业、是不是小白都基本可以快速上手YOLO模型，导致计算机专业和有期刊级别要求的小伙伴日益难受，简单来说就是YOLO在学术界的红利已经基本吃透，目前开始越来越多人转CVPR2024-RTDETR，而且目前研究生毕业一年比一年难，不像以前随便结合点深度学习就可以毕业，就像越来越多人反馈，导师已经明确禁止不能用YOLO，再加上这么多年来YOLO对学术的灌水已经让审稿人出现视觉疲劳，带上了”有色”眼镜看待YOLO，所以结合以上众多原因，因此我们需要一个有一定上手难度且是顶会的模型来支撑我们后续的大小论文的工作。
 
@@ -10,7 +10,9 @@
 2. ICLR2025-DFine
 3. RTDETRV2
 4. DEIMV2
-5. 基于DFine/DEIM的图图多模态，图图图多模态，图文多模态，图图文多模态，图图图文多模态(支持目标检测、实例分割、旋转目标检测)
+5. H2-DETR(2026.12最新发布的DETR系列SOTA)
+6. 基于DFine/DEIM的图图多模态，图图图多模态，图文多模态，图图文多模态，图图图文多模态(支持目标检测、实例分割、旋转目标检测)
+7. 基于H2-DETR的图图多模态(支持目标检测)
 
 选择这个课程，这些模型都可以改进，不限于DEIM，这些都是顶会的模型，不要说2025，就算是2026、2027都不落后！还有一个重点就是像CVPR2024-RTDETR，最小的模型也有50GFLOPs，但是现在的DEIM和DFine都有像YOLO一样的Nano大小版本的模型，变相降低了训练成本和设备要求！(建议最低12G显存的显卡起步)
 
@@ -23,7 +25,7 @@
 5. 本项目会包含模型剪枝和模型蒸馏，不需要再额外购入，所以性价比真的非常高，YOLO改进剪枝蒸馏三件套也要200多了。
 
 PS:
-1. 20250614版本更新后，本项目的dfine和cvpr2025-deimv1已经支持Ultralytics同款的配置文件形式，大大降低上手难度！[B站介绍链接](https://www.bilibili.com/video/BV1Q4MHzXEdd/)
+1. 20250614版本更新后，本项目的dfine、cvpr2025-deimv1、H2-DETR(2026.12最新发布的DETR系列SOTA)已经支持Ultralytics同款的配置文件形式，大大降低上手难度！[B站介绍链接](https://www.bilibili.com/video/BV1Q4MHzXEdd/)
 2. 20260530版本更新后，本项目有一个Easy版本的UserGuide-Easy.md，适合部分不想花太多时间去学代码的同学，1～2天内就可以上手跑改进实验。
 
 ### 3. 直播/课程内容
@@ -483,6 +485,26 @@ PS:
     4. 新增自研模块-SPCA模块。
     5. 新增自研金字塔-PMRSG。
     6. 新增图图多模态自研模块-EMRWF、SGDWF模块使用说明视频。
+
+- 20261218
+
+    1. 优化HungarianMatcher匹配耗时与显存：代价矩阵改为按图像内padding计算（[bs, num_queries, max_gt]），避免跨图像的无效代价计算，稠密数据集（如VisDrone）下匹配提速约3倍、匹配峰值显存178MB降至31.5MB，匹配结果与旧实现完全一致（参考ultralytics #26150）。
+    2. 优化DFL/FGL损失计算：常规路径复用一次log_softmax，低精度autocast路径保留cross_entropy，涉及engine/deim/deim_criterion.py、engine/obbdeim/criterion.py、engine/MrDETR/criterion.py（参考ultralytics #25329）。
+    3. 优化AdamW/Adam优化器：fp16+GradScaler混合精度训练时默认开启fused实现（found_inf留在device上不回读host，step段提速约16%），FP32/BF16路径经端到端实测fused无收益保持foreach不变（参考ultralytics #26180）。
+    4. 优化o2m_c的TaskAlignedAssigner与O2MCLoss：移除conflicts.any()/fg.any()/foreground.any()的显式主机同步分支，空索引由后续张量操作处理（参考ultralytics #26180）。
+    5. 优化DataLoader的worker数：小数据集按batch数封顶num_workers，单batch默认退回主进程加载，显式依赖多进程时保留一个worker（参考ultralytics #25031）。
+    6. 移除 P3 融合分支，将 D-FINE n 的 HS-FPN 解码器调整为使用 P4/P5 两级特征。
+    7. 补充 PMRSG 的 n、m 尺寸示例，并统一模块说明与结构图引用。
+    8. 新增 H2-DETR 目标检测模型（包含 HierarchicalHybridViTAdapter 主干、H2DETREncoder 编码器与 H2DETRTransformer 解码器），配置文件在 configs/h2detr 目录下（提供 S/M/L/X 配置），并同步适配推理脚本（tools/inference/detect/torch_inf.py）、Gradio 可视化界面（app/inferencer.py）、ONNX 导出（tools/deployment/export_onnx.py）与计算量统计脚本（tools/benchmark/get_info.py）。
+    9. 新增批量 GPU 线性分配匹配器（engine/deim/lsap.py，基于 torch_linear_assignment._triton），HungarianMatcher 支持 lap_backend 参数（auto/gpu/scipy，默认 auto 自动优先使用 GPU 批量求解，不可用时自动回退 SciPy），并与按图像内 padding 代价矩阵计算结合，同时优化 DEIMCriterion 匹配索引计算以减少 CPU-GPU 同步并补充空目标保护。
+    10. 优化去噪训练（Denoising）与损失计算：去噪训练新增 GT 数量上限与随机抽样机制，避免密集标注场景下 DN query 过度膨胀导致显存暴涨；同时将 DEIM 与 Mr.DETR++ 损失中的 IoU/GIoU 统一为对齐计算（bbox_iou_aligned_xyxy）并兼容空匹配。在 VisDrone2019-DET（configs_easy/deim.yml，batch_size=16，BF16 AMP）实测中，配合 GPU LAP 匹配器，训练速度提升约 1.38×（单 epoch 耗时减少约 27.5%），峰值显存由约 20.3 GB 降至约 8.55 GB（下降约 58%）。
+    11. 新增统一的模型计算量（FLOPs）统计后端，默认使用 PyTorch 官方 FlopCounterMode（支持 SDPA 算子计数与分模块明细），同时兼容 calflops 与 thop；可在 configs/runtime.yml 中通过 flops_backend 配置，tools/benchmark/get_info.py（支持 --backend 覆盖）与模型剪枝流程均已同步接入。
+    12. 更新模型剪枝教程 docs/compress_pruning_使用教程.md，补充“剪枝”与“剪枝后微调”分开执行的完整流程说明（包括 prune_model 参数用法、注意事项与常见问题）。
+    13. H2-DETR 接入 Ultralytics-YAML（DEIM_MG）框架：在 engine/h2detr 与 engine/extre_module/tasks.py 中新增并注册 HierarchicalStem、H2C2f、H2ViTStage、H2RepNCSPELAN4 及 HierarchicalHybridViTAdapter / H2DETRTransformer；在 configs/ultralytics-yaml-h2-detr 下新增 S/M/L/X 运行与基础模型配置（h2detr_{s,m,l,x}_mg.yml、cfg/）以及覆盖 attention、backbone、csp-block、downsample、featurefusion、featurepreprocess、neck、stem、transformer、upsample 共 10 大类的改进模块示例配置（cfg-improve/）；同时新增权重转换脚本 tools/transform_weight/transform_h2vit.py（支持将官方 H2ViT 权重转换为 DEIM_MG 格式的 *_MG.pth）及 weight/h2vits 下载说明。
+    14. 新增 H2-DETR 图图多模态目标检测配置（configs/mutilmodality-h2-detr）：提供 S/M/L/X 多模态运行配置（h2detr_{s,m,l,x}_mm_runtime_only.yml）与标准双模态/三模态 YAML（yaml/，包含带 H2ViT 预训练主干与全展开两套模板）；在 yaml-other-version/ 下提供 early、mid-p3、mid-p3p4、mid、late 共 5 类多模态融合结构变体（附 README.md 说明）；并在 image-fusion-yaml/emrwf+sgdwf/ 下补充结合自研融合模块 EMRWF/SGDWF 的 H2-DETR 多模态示例配置。
+    15. 优化预训练权重加载保护与部署幂等性：DEIM_MG 与 OVDEIM_MG 新增 skip_backbone_pretrained 参数，在断点续训/微调（train.py）、推理脚本（tools/inference/detect/torch_inf.py）、Gradio 界面（app/inferencer.py）及 ONNX 导出（tools/deployment/export_onnx.py）中自动跳过 H2ViT/MG 预训练主干加载；同时修复 engine/deim/hybrid_encoder.py 中 ConvNormLayer_fuse.convert_to_deploy() 重复调用报错的问题，使其具备幂等性。
+    16. 在 configs_easy 目录下新增 H2-DETR 单文件开箱即用配置：h2-detr.yml（单模态）、h2-detr-mm.yml（双模态）与 h2-detr-3modality.yml（三模态），默认启用 H2ViT 预训练主干、ImageNet Normalize、H2-DETR 分层学习率与 74 epoch 调度、lap_backend: auto 与 use_amp: false；同时在 requirements.txt 中补充 GPU 批量线性分配依赖 torch-linear-assignment>=0.1.0。
+    17. 修复一些已知多卡训练问题。
 
 ### 7. 目前已有的模块
 
