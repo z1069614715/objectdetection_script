@@ -345,6 +345,7 @@
     3. ultralytics/nn/extra_modules/head/LSQE.py
     4. ultralytics/nn/extra_modules/head/DyHead.py(需要安装好mmcv)
     5. ultralytics/nn/extra_modules/head/LSCRPEDHead.py
+    6. ultralytics/nn/extra_modules/head/MAGE.py
 
 ##### Loss 列表
 
@@ -435,6 +436,17 @@
     3. 新增可选的 CUDA channels_last 训练，默认关闭。同时优化 EMA、MuSGD 和检测、分割、姿态、旋转框任务的损失计算。
     4. 优化数据加载。加载器根据 CPU 配额和本机训练进程数限制 worker，并降低验证阶段的预取量。
 
+- 20261222
+
+    1. 新增语义分割（Semantic Segmentation）模型配置，包含 YOLO-Master v0.10 标准版、lite 版，以及 YOLOv8、YOLO11、YOLO12 三个 baseline 对照配置。
+    2. 优化实例分割与语义分割的训练、推理和验证速度。实例分割损失改为整批前景 anchor 统一解析并分批计算，双线性 resize、语义标签查表转换和大类别数下的 argmax 均有加速；修复单类语义分割类别权重计算错误、验证集同名掩码保存互相覆盖的问题。
+    3. 新增语义分割新手使用指南 docs/semantic_segmentation_usage.md，UserGuide.md 同步补充 semantic 任务的最佳模型评选指标与模型 YAML 命名说明。
+    4. 新增 SAM 3.1 支持：支持加载 SAM 3.1 权重；SAM3 语义分割模型新增 mask_threshold 参数，可自定义掩码二值化阈值（默认 0.0）。
+    5. 新增 MAGE 检测训练机制（Detect_MAGE 检测头 + Rank CA-Lite 损失）及配套工具：训练时利用离线 SAM 3.1 实例掩码提供辅助监督（结合 SAM 置信度门控、动态 Mask Soft-IoU 标签分配与掩码安全的分类排序损失），推理和导出时辅助分支不执行，输出与普通 Detect 完全一致、不增加推理开销。无需分割多边形标注，直接用根目录 generate_mage_sam_masks.py 按普通 YOLO 标签生成与标签逐行对齐的 npz 掩码，配合现成的 yolo-master-MAGE.yaml 配置即可训练；数据目录、数据集 YAML（mage_aux / sam_masks_dir）及损失超参数修改说明见 docs/mage_usage.md。
+    7. 新增 docs/head_module_explain/MAGE_检测头.md。
+    8. 优化 auto-ai-improve-exp skill：候选排除规则改为严格按目录排除 attention、timm 和 loss 相关配置（transformer 目录下的模块不受名称或内部机制限制，可正常作为 MoE 专家参与组合）；收敛判定的尾部区间明确为 min(10, epochs×0.1)，从头重训累计最多 2 次，仍不收敛则停止并向用户汇报等待决策，避免无限重训。
+    9. val.py支持语义分割的验证，优化val.py中的Model-Size计算方式，其输出Model-Size会是纯模型权重的fp16存储大小。
+
 ### YOLO-Master-图文多模态base内容说明
 
 ##### 模块列表(这些模块均已在代码中注册好，只需要修改yaml可以直接实验)
@@ -478,6 +490,10 @@
     
     1. 新增两个自研模块(EMRWF、SGDWF)，说明在 image_image_base/docs/wavelet_fusion_p3_p5.md。
 
+- 20261222
+
+    1. 适配标准版中的MAGE检测头。
+
 ### YOLO-Master-图图多模态pro内容说明
 
 ##### 更新说明
@@ -488,3 +504,7 @@
     2. 新增 图图多模态LoRA部分大论文思路讲解。
     3. 新增 YOLO-Master 图图Pro-DLC 使用教程一。
     4. 新增 模态专家逐空间路由(MMProSpatialFusion) 模块。
+
+- 20261222
+
+    1. 适配标准版中的MAGE检测头。
