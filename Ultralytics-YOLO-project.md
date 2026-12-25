@@ -78,6 +78,7 @@
     35. WACV2026|ultralytics/nn/extra_modules/conv_module/SimConv.py
     36. 自研模块|ultralytics/nn/extra_modules/conv_module/EPSConv.py
     37. 自研模块|ultralytics/nn/extra_modules/conv_module/ODSConv.py
+    38. AAAI2027|ultralytics/nn/extra_modules/conv_module/RAGCOperator.py
 
 - engine/extre_module/custom_nn/stem(配置文件在ultralytics/cfg/models/improve/stem)
 
@@ -87,6 +88,7 @@
     4. 自研模块|ultralytics/nn/extra_modules/stem/ODALStem.py
     5. 自研模块|ultralytics/nn/extra_modules/stem/DPAS.py
     6. 自研模块|ultralytics/nn/extra_modules/stem/WGFS.py
+    7. arXiv2026|ultralytics/nn/extra_modules/stem/ContextGuidedLoGStem.py
 
 - ultralytics/nn/extra_modules/upsample(配置文件在ultralytics/cfg/models/improve/upsample)
 
@@ -194,6 +196,11 @@
     71. TGRS2026|ultralytics/nn/extra_modules/module/CDBR.py
     72. 自研模块|ultralytics/nn/extra_modules/module/HPKAB.py
     73. 自研模块|ultralytics/nn/extra_modules/module/SDLKB.py
+    74. arXiv2026|ultralytics/nn/extra_modules/module/HPRB.py(包含HPRB、WASM、MDPFASE)
+    75. AAAI2027|ultralytics/nn/extra_modules/module/RAGCBlock.py
+    76. 自研模块|ultralytics/nn/extra_modules/module/CMRGB.py
+    77. 自研模块|ultralytics/nn/extra_modules/module/FCSAB.py
+    78. 自研模块|ultralytics/nn/extra_modules/module/FDRGB.py
 
 - ultralytics/nn/extra_modules/block (此部分内容教程可以看GuideVideo-MG.md中的改进模块-使用教程的第一和四节)
     
@@ -266,6 +273,7 @@
     14. CVPR2026|ultralytics/nn/extra_modules/mamba/sparse_state_space.py
     15. AAAI2026|ultralytics/nn/extra_modules/mamba/GradMamba.py
     16. AAAI2026|ultralytics/nn/extra_modules/mamba/PatchMamba.py
+    17. TPAMI2026|ultralytics/nn/extra_modules/mamba/MASS.py
 
 - ultralytics/nn/extra_modules/mlp(此部分内容教程可以看GuideVideo-MG.md中的改进模块-使用教程的第一和四节)
 
@@ -337,6 +345,7 @@
     31. TGRS2026|ultralytics/nn/extra_modules/featurefusion/WFAM.py
     32. ECCV2026|ultralytics/nn/extra_modules/featurefusion/SCAGate.py
     33. 自研模块|ultralytics/nn/extra_modules/featurefusion/WHFF.py
+    34. arXiv2026|ultralytics/nn/extra_modules/featurefusion/CGFF.py
 
 - ultralytics/nn/extra_modules/norm(此部分内容教程可以看GuideVideo-MG.md中的改进模块-使用教程的第一和四节)
 
@@ -607,3 +616,17 @@
     4. 优化 DFL、TAL 正样本分配和实例分割损失，减少训练中的中间张量及 CPU 与 GPU 之间的同步开销。
     5. 优化 batch=-1 的自动批大小估算，将可用显存、目标数量、Mosaic 和多尺度训练纳入估算。以 YOLO26n 训练 VisDrone 为例，估算值从 28 调整为 16，降低密集目标训练时的显存溢出风险。
     6. 优化多卡训练中的梯度同步，减少梯度累积期间的重复通信。
+
+- 20261225
+
+    1. 优化 auto-ai-improve-exp skill：候选排除规则改为严格按目录排除 attention、timm 和 loss 相关配置（transformer 目录下的模块不受名称或内部机制限制，可正常作为 MoE 专家参与组合）；收敛判定的尾部区间明确为 min(10, epochs×0.1)，从头重训累计最多 2 次，仍不收敛则停止并向用户汇报等待决策，避免无限重训。
+    2. 新增AAAI2027-RAGCBlock模块。
+    3. 新增AAAI2027-RAGCOperator模块。
+    4. 新增TPAMI2026-MASS模块。
+    5. 新增arXiv2026-CGFF模块。
+    6. 新增arXiv2026-ContextGuidedLoGStem模块。
+    7. 新增arXiv2026-HPRB模块。
+    8. 新增自研模块-CMRGB模块。
+    9. 新增自研模块-FCSAB模块。
+    10. 新增自研模块-FDRGB模块。
+    11. 修复一些模块无法在FP16/BF16下正常训练的问题。
