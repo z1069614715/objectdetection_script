@@ -68,6 +68,7 @@
     35. WACV2026|ultralytics/nn/extra_modules/conv_module/SimConv.py
     36. 自研模块|ultralytics/nn/extra_modules/conv_module/EPSConv.py
     37. 自研模块|ultralytics/nn/extra_modules/conv_module/ODSConv.py
+    38. AAAI2027|ultralytics/nn/extra_modules/conv_module/RAGCOperator.py
 
 - ultralytics/nn/extra_modules/stem(配置文件在ultralytics/cfg/models/master/v0_10/improve/stem)
 
@@ -77,6 +78,7 @@
     4. 自研模块|ultralytics/nn/extra_modules/stem/ODALStem.py
     5. 自研模块|ultralytics/nn/extra_modules/stem/DPAS.py
     6. 自研模块|ultralytics/nn/extra_modules/stem/WGFS.py
+    7. arXiv2026|ultralytics/nn/extra_modules/stem/ContextGuidedLoGStem.py
 
 - ultralytics/nn/extra_modules/upsample(配置文件在ultralytics/cfg/models/master/v0_10/improve/upsample)
 
@@ -184,6 +186,11 @@
     71. TGRS2026|ultralytics/nn/extra_modules/module/CDBR.py
     72. 自研模块|ultralytics/nn/extra_modules/module/HPKAB.py
     73. 自研模块|ultralytics/nn/extra_modules/module/SDLKB.py
+    74. arXiv2026|ultralytics/nn/extra_modules/module/HPRB.py
+    75. AAAI2027|ultralytics/nn/extra_modules/module/RAGCBlock.py
+    76. 自研模块|ultralytics/nn/extra_modules/module/CMRGB.py
+    77. 自研模块|ultralytics/nn/extra_modules/module/FCSAB.py
+    78. 自研模块|ultralytics/nn/extra_modules/module/FDRGB.py
 
 - ultralytics/nn/extra_modules/block (此部分内容教程可以看GuideVideo-Project.md中的改进模块-使用教程的第一、第三和第六节)
     
@@ -256,6 +263,7 @@
     14. CVPR2026|ultralytics/nn/extra_modules/mamba/sparse_state_space.py
     15. AAAI2026|ultralytics/nn/extra_modules/mamba/GradMamba.py
     16. AAAI2026|ultralytics/nn/extra_modules/mamba/PatchMamba.py
+    17. TPAMI2026|ultralytics/nn/extra_modules/mamba/MASS.py
 
 - ultralytics/nn/extra_modules/mlp(此部分内容教程可以看GuideVideo-Project.md中的改进模块-使用教程的第三课)
 
@@ -327,6 +335,7 @@
     31. TGRS2026|ultralytics/nn/extra_modules/featurefusion/WFAM.py
     32. ECCV2026|ultralytics/nn/extra_modules/featurefusion/SCAGate.py
     33. 自研模块|ultralytics/nn/extra_modules/featurefusion/WHFF.py
+    34. arXiv2026|ultralytics/nn/extra_modules/featurefusion/CGFF.py
 
 - ultralytics/nn/extra_modules/norm(此部分内容教程可以看GuideVideo-Project.md中的改进模块-使用教程的第三节)
 
@@ -447,6 +456,24 @@
     8. 优化 auto-ai-improve-exp skill：候选排除规则改为严格按目录排除 attention、timm 和 loss 相关配置（transformer 目录下的模块不受名称或内部机制限制，可正常作为 MoE 专家参与组合）；收敛判定的尾部区间明确为 min(10, epochs×0.1)，从头重训累计最多 2 次，仍不收敛则停止并向用户汇报等待决策，避免无限重训。
     9. val.py支持语义分割的验证，优化val.py中的Model-Size计算方式，其输出Model-Size会是纯模型权重的fp16存储大小。
 
+- 20261230
+
+    1. 新增 analyze-model-gains skill（双权重底层提升归因诊断，支持标准版及图图/图文 DLC 的 detect 权重）：给定 baseline 与 improved 权重及数据集 data.yaml，通过全排名与工作点双口径穿透整体mAP，拆解定位精度、TIDE 6 类错误、FP/FN 细类、尺度/位置/遮挡与逐 GT 救回/回退等底层变化，自动输出 12 张出版级科研汇总图（PNG + 矢量 PDF）、按 9 条实证链分类的可视化对比图库（含局部放大与paper_callout）及中文深度诊断报告 report.md，详细用法见 docs/skills/skills-readme.md。
+    2. 优化 auto-ai-improve-exp skill：候选排除规则改为严格按目录排除 attention、timm 和 loss 相关配置（transformer 目录下的模块不受名称或内部机制限制，可正常作为 MoE 专家参与组合）；收敛判定的尾部区间明确为 min(10, epochs×0.1)，从头重训累计最多 2 次，仍不收敛则停止并向用户汇报等待决策，避免无限重训。
+    3. 新增AAAI2027-RAGCBlock模块。
+    4. 新增AAAI2027-RAGCOperator模块。
+    5. 新增TPAMI2026-MASS模块。
+    6. 新增arXiv2026-CGFF模块。
+    7. 新增arXiv2026-ContextGuidedLoGStem模块。
+    8. 新增arXiv2026-HPRB模块。
+    9. 新增自研模块-CMRGB模块。
+    10. 新增自研模块-FCSAB模块。
+    11. 新增自研模块-FDRGB模块。
+    12. 修复一些模块无法在FP16/BF16下正常训练的问题。
+    13. 优化训练、数据增强与优化器：channels_last 默认改为自动模式（非 Windows 的 NVIDIA CUDA AMP 训练及 FP16 推理自动开启，Windows、ROCm 和纯 FP32 训练默认关闭，仍可手动设 True/False）；缓存检测/旋转框损失的 anchor 并加速标签分配，改进 MixUp、翻转、格式转换与 CopyPaste 速度并修复透视变换产生异常翻转大框的问题；MuSGD 正交化引入 CUDA Graph 缓存与批量参数更新，针对 MoE 等活跃参数频繁变化的场景限制重捕获条件与次数，避免每步重复捕获图。
+    14. 优化启动、推理、验证与导出速度：模型公共类和联网检测改为按需懒加载；NMS 支持 CUDA 整批合并处理并按候选框数量按需调用 torchvision；预处理在 GPU 上完成颜色转换与归一化，视频编码改为后台线程处理；检测/分割/姿态/旋转框验证改为按批分组与一次性设备拷贝、RLE 编码向量化，并优化 DOTA 结果写入和修复非切片图像合并报错；ONNX 导出干跑减为单图单次，改用内置 simplify_onnx 替代 onnxslim（onnx 要求 >=1.13.0）。
+    15. 减少第三方依赖并加固张量兼容性：目标跟踪内置线性分配替代 lap，不再自动安装 lap；结果导出、benchmark 与曲线绘制不再依赖 polars（注意 to_df() 与 benchmark() 现返回内置表格对象，如需完整 polars API 可用 polars.DataFrame(...) 包装，并移除已弃用的 tojson()）；将核心模块、改进模块及各 DLC 中大量 .view() 替换为 .reshape()，避免非连续张量（含 NHWC 内存格式）下的形状转换报错。
+
 ### YOLO-Master-图文多模态base内容说明
 
 ##### 模块列表(这些模块均已在代码中注册好，只需要修改yaml可以直接实验)
@@ -465,6 +492,10 @@
     2. 新增使用教程、模块改进使用教程、图文多模态实验/论文论述思路视频。
     3. 项目新增3个图文融合自研模块。
 
+- 20261223
+
+    1. 适配标准版中的MAGE检测头。
+
 ### YOLO-Master-图文多模态pro内容说明
 
 图文Pro部分则在特征融合和判别机制上做了全方位升级：
@@ -475,6 +506,12 @@
 4. **每批次动态类别抽样训练**(训练时每批自动保留当前图里的真实类别，再随机搭配其他类别做对比学习，类别多的时候训起来更轻快，分类边界也练得更扎实。)
 
 这一整套改进串下来，再配合项目自带的可视化分析工具，追求极致的创新要求的话，图文Pro会更加适合你！
+
+##### 更新说明
+
+- 20261223
+
+    1. 适配标准版中的MAGE检测头。
 
 ### YOLO-Master-图图多模态base内容说明
 

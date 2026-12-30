@@ -27,6 +27,27 @@
 PS:
 1. 20250614版本更新后，本项目的dfine、cvpr2025-deimv1、H2-DETR(2026.12最新发布的DETR系列SOTA)已经支持Ultralytics同款的配置文件形式，大大降低上手难度！[B站介绍链接](https://www.bilibili.com/video/BV1Q4MHzXEdd/)
 2. 20260530版本更新后，本项目有一个Easy版本的UserGuide-Easy.md，适合部分不想花太多时间去学代码的同学，1～2天内就可以上手跑改进实验。
+3. 202612版本更新后，模型训练速度得到一定的提升，并且占用的显存还大幅降低。
+
+注：以下数据使用 VisDrone2019 数据集进行测试，该数据集为密集目标数据集，如果数据集为稀疏目标，则显存占用更低；测试时开启了动态 AMP 策略。
+
+| 模型名字 | batchsize | 最大占用显存(GiB) |
+| :--- | :---: | :---: |
+| dfine-n | 4 | 2.09 |
+| dfine-n | 8 | 2.94 |
+| dfine-n | 16 | 4.51 |
+| dfine-s | 4 | 4.07 |
+| dfine-s | 8 | 6.70 |
+| dfine-s | 16 | 11.54 |
+| deim-n | 4 | 2.14 |
+| deim-n | 8 | 2.97 |
+| deim-n | 16 | 4.67 |
+| deim-s | 4 | 4.09 |
+| deim-s | 8 | 6.68 |
+| deim-s | 16 | 11.62 |
+| h2-detr-s | 4 | 3.27 |
+| h2-detr-s | 8 | 5.08 |
+| h2-detr-s | 16 | 9.11 |
 
 ### 3. 直播/课程内容
 
@@ -506,6 +527,33 @@ PS:
     16. 在 configs_easy 目录下新增 H2-DETR 单文件开箱即用配置：h2-detr.yml（单模态）、h2-detr-mm.yml（双模态）与 h2-detr-3modality.yml（三模态），默认启用 H2ViT 预训练主干、ImageNet Normalize、H2-DETR 分层学习率与 74 epoch 调度、lap_backend: auto 与 use_amp: false；同时在 requirements.txt 中补充 GPU 批量线性分配依赖 torch-linear-assignment>=0.1.0。
     17. 修复一些已知多卡训练问题。
 
+- 20261230
+
+    1. 新增AAAI2027-RAGCBlock模块。
+    2. 新增AAAI2027-RAGCOperator模块。
+    3. 新增TPAMI2026-MASS模块。
+    4. 新增arXiv2026-CGFF模块。
+    5. 新增arXiv2026-ContextGuidedLoGStem模块。
+    6. 新增arXiv2026-HPRB模块。
+    7. 修复一些模块无法在FP16/BF16下正常训练的问题。
+    8. 新增自研模块-CMRGB模块。
+    9. 新增自研模块-FCSAB模块。
+    10. 新增自研模块-FDRGB模块。
+    11. 优化图文开放词汇（OV）文本采样与增强对齐：`RandomLoadTexts` 支持随机打乱有效文本槽位，`LookupTextFeats` 输出 `text_mask`；修复单/多模态 MixUp 与 CopyBlend 下样本文本顺序不一致导致的标签语义错位问题。
+    12. 新增语义对比去噪（`SemanticDenoisingEmbed`）并适配全系 OV 解码器动态类别数，同时去噪阶段支持 `valid_class_mask`，避免标签噪声采样到空白填充槽。
+    13. 全链路打通 OV 有效文本掩码 `text_mask`：在模型、解码器、`ClassEmbed`、文本引导融合模块及分类损失中屏蔽空白填充槽位，避免训练梯度 NaN 并支持动态类别维度计算。
+    14. 优化 OV 对比头（`lang_scale`/`lang_bias`）与 `text_adapter` 归一化/偏置参数的零权重衰减保护，并同步更新 OV 配置文件的优化器分组。
+    15. 修复加载旧版 DEIM_MG 模型权重或剪枝权重的一些bug。
+    16. 优化 DataLoader 多进程加载，修复 DDP `warp_loader` 重建 DataLoader 时丢失 `persistent_workers`、`prefetch_factor` 等参数的问题。
+    17. 默认限制 CPU 线程库与 OpenCV 线程数，减少多 worker 训练时的线程争抢。
+    18. 新增 `channels_last`（NHWC）训练支持，通过 `--channels-last` 开启，自动跳过不兼容模块，默认关闭。
+    19. 优化训练与评估循环：合并非有限值检测、批量回传 loss 与预测结果以减少 CPU-GPU 同步；修复 `AdamW` 加载断点后 AMP scaling 状态不同步的问题。
+    20. 优化模型前向：缓存 anchors 与位置编码、减少重复内存拷贝，并加速 IoU、mask 转框与 COCO 标签映射计算。
+    21. 优化 COCO 多边形转 mask 与分割 RLE 编码速度。
+    22. 优化视频推理：支持异步写视频、BGR 原地绘制与 `inference_mode`，减少图像格式转换开销。
+    23. 导出新增 `--trt-opt-level` 参数设置 TensorRT 优化等级，未安装 `onnxslim` 时自动回退到纯 ONNX 简化。
+    24. 优化启动与导入速度：扩展模块改为按需延迟加载，延后导入 `calflops`、`timm` 等可选依赖，GPU Hungarian 扩展延后编译。
+
 ### 7. 目前已有的模块
 
 - engine/extre_module/custom_nn/attention 
@@ -575,6 +623,7 @@ PS:
     36. WACV2026|engine/extre_module/custom_nn/conv_module/SimConv.py
     37. 自研模块｜engine/extre_module/custom_nn/conv_module/EPSConv.py
     38. 自研模块｜engine/extre_module/custom_nn/conv_module/ODSConv.py
+    39. AAAI2027|engine/extre_module/custom_nn/conv_module/RAGCOperator.py
 
 - engine/extre_module/custom_nn/upsample
 
@@ -611,6 +660,7 @@ PS:
     4. 自研模块｜engine/extre_module/custom_nn/stem/ODALStem.py
     5. 自研模块｜engine/extre_module/custom_nn/stem/DPAS.py
     6. 自研模块｜engine/extre_module/custom_nn/stem/WGFS.py
+    7. arXiv2026|engine/extre_module/custom_nn/stem/ContextGuidedLoGStem.py
 
 - engine/extre_module/custom_nn/featurefusion
 
@@ -642,6 +692,7 @@ PS:
     26. TGRS2026|engine/extre_module/custom_nn/featurefusion/WFAM.py
     27. ECCV2026|engine/extre_module/custom_nn/featurefusion/SCAGate.py
     28. 自研模块｜engine/extre_module/custom_nn/featurefusion/WHFF.py
+    29. arXiv2026|engine/extre_module/custom_nn/featurefusion/CGFF.py
 
 - engine/extre_module/custom_nn/module
 
@@ -721,6 +772,11 @@ PS:
     74. TGRS2026|engine/extre_module/custom_nn/module/CDBR.py
     75. 自研模块｜engine/extre_module/custom_nn/module/HPKAB.py
     76. 自研模块｜engine/extre_module/custom_nn/module/SDLKB.py
+    77. arXiv2026|engine/extre_module/custom_nn/module/HPRB.py(包含HPRB、WASM、MDPFASE)
+    78. AAAI2027|engine/extre_module/custom_nn/module/RAGCBlock.py
+    79. 自研模块|engine/extre_module/custom_nn/module/CMRGB.py
+    80. 自研模块|engine/extre_module/custom_nn/module/FCSAB.py
+    81. 自研模块|engine/extre_module/custom_nn/module/FDRGB.py
 
 - engine/extre_module/custom_nn/neck
 
@@ -823,6 +879,7 @@ PS:
     14. CVPR2026|engine/extre_module/custom_nn/mamba/sparse_state_space.py
     15. AAAI2026|engine/extre_module/custom_nn/mamba/GradMamba.py
     16. AAAI2026|engine/extre_module/custom_nn/mamba/PatchMamba.py
+    17. TPAMI2026|engine/extre_module/custom_nn/mamba/MASS.py
 
 - engine/extre_module/custom_nn/moe
 
@@ -842,6 +899,11 @@ PS:
     1. 自研模块|engine/extre_module/custom_nn/text_fusion/DTPGC.py
     2. 自研模块|engine/extre_module/custom_nn/text_fusion/GAMSDG.py
     3. 自研模块|engine/extre_module/custom_nn/text_fusion/SCPGA.py
+
+- engine/extre_module/custom_nn/image_fusion
+
+    1. 自研模块｜engine/extre_module/custom_nn/image_fusion/EMRWF.py
+    2. 自研模块｜engine/extre_module/custom_nn/image_fusion/SGDWF.py
 
 - iou
     
