@@ -539,20 +539,21 @@ PS:
     8. 新增自研模块-CMRGB模块。
     9. 新增自研模块-FCSAB模块。
     10. 新增自研模块-FDRGB模块。
-    11. 优化图文开放词汇（OV）文本采样与增强对齐：`RandomLoadTexts` 支持随机打乱有效文本槽位，`LookupTextFeats` 输出 `text_mask`；修复单/多模态 MixUp 与 CopyBlend 下样本文本顺序不一致导致的标签语义错位问题。
-    12. 新增语义对比去噪（`SemanticDenoisingEmbed`）并适配全系 OV 解码器动态类别数，同时去噪阶段支持 `valid_class_mask`，避免标签噪声采样到空白填充槽。
-    13. 全链路打通 OV 有效文本掩码 `text_mask`：在模型、解码器、`ClassEmbed`、文本引导融合模块及分类损失中屏蔽空白填充槽位，避免训练梯度 NaN 并支持动态类别维度计算。
-    14. 优化 OV 对比头（`lang_scale`/`lang_bias`）与 `text_adapter` 归一化/偏置参数的零权重衰减保护，并同步更新 OV 配置文件的优化器分组。
-    15. 修复加载旧版 DEIM_MG 模型权重或剪枝权重的一些bug。
-    16. 优化 DataLoader 多进程加载，修复 DDP `warp_loader` 重建 DataLoader 时丢失 `persistent_workers`、`prefetch_factor` 等参数的问题。
-    17. 默认限制 CPU 线程库与 OpenCV 线程数，减少多 worker 训练时的线程争抢。
-    18. 新增 `channels_last`（NHWC）训练支持，通过 `--channels-last` 开启，自动跳过不兼容模块，默认关闭。
-    19. 优化训练与评估循环：合并非有限值检测、批量回传 loss 与预测结果以减少 CPU-GPU 同步；修复 `AdamW` 加载断点后 AMP scaling 状态不同步的问题。
-    20. 优化模型前向：缓存 anchors 与位置编码、减少重复内存拷贝，并加速 IoU、mask 转框与 COCO 标签映射计算。
-    21. 优化 COCO 多边形转 mask 与分割 RLE 编码速度。
-    22. 优化视频推理：支持异步写视频、BGR 原地绘制与 `inference_mode`，减少图像格式转换开销。
-    23. 导出新增 `--trt-opt-level` 参数设置 TensorRT 优化等级，未安装 `onnxslim` 时自动回退到纯 ONNX 简化。
-    24. 优化启动与导入速度：扩展模块改为按需延迟加载，延后导入 `calflops`、`timm` 等可选依赖，GPU Hungarian 扩展延后编译。
+    11. 新增LOOP-DINO-ConvNextV2 Backbone。预训练权重在群公告自取。
+    12. 优化图文开放词汇（OV）文本采样与增强对齐：`RandomLoadTexts` 支持随机打乱有效文本槽位，`LookupTextFeats` 输出 `text_mask`；修复单/多模态 MixUp 与 CopyBlend 下样本文本顺序不一致导致的标签语义错位问题。
+    13. 新增语义对比去噪（`SemanticDenoisingEmbed`）并适配全系 OV 解码器动态类别数，同时去噪阶段支持 `valid_class_mask`，避免标签噪声采样到空白填充槽。
+    14. 全链路打通 OV 有效文本掩码 `text_mask`：在模型、解码器、`ClassEmbed`、文本引导融合模块及分类损失中屏蔽空白填充槽位，避免训练梯度 NaN 并支持动态类别维度计算。
+    15. 优化 OV 对比头（`lang_scale`/`lang_bias`）与 `text_adapter` 归一化/偏置参数的零权重衰减保护，并同步更新 OV 配置文件的优化器分组。
+    16. 修复加载旧版 DEIM_MG 模型权重或剪枝权重的一些bug。
+    17. 优化 DataLoader 多进程加载，修复 DDP `warp_loader` 重建 DataLoader 时丢失 `persistent_workers`、`prefetch_factor` 等参数的问题。
+    18. 默认限制 CPU 线程库与 OpenCV 线程数，减少多 worker 训练时的线程争抢。
+    19. 新增 `channels_last`（NHWC）训练支持，通过 `--channels-last` 开启，自动跳过不兼容模块，默认关闭。
+    20. 优化训练与评估循环：合并非有限值检测、批量回传 loss 与预测结果以减少 CPU-GPU 同步；修复 `AdamW` 加载断点后 AMP scaling 状态不同步的问题。
+    21. 优化模型前向：缓存 anchors 与位置编码、减少重复内存拷贝，并加速 IoU、mask 转框与 COCO 标签映射计算。
+    22. 优化 COCO 多边形转 mask 与分割 RLE 编码速度。
+    23. 优化视频推理：支持异步写视频、BGR 原地绘制与 `inference_mode`，减少图像格式转换开销。
+    24. 导出新增 `--trt-opt-level` 参数设置 TensorRT 优化等级，未安装 `onnxslim` 时自动回退到纯 ONNX 简化。
+    25. 优化启动与导入速度：扩展模块改为按需延迟加载，延后导入 `calflops`、`timm` 等可选依赖，GPU Hungarian 扩展延后编译。
 
 ### 7. 目前已有的模块
 
